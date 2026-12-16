@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Formulir Perjalanan Dinas (PDPT)</title>
+<meta name="claude:search" content="Aplikasi formulir persetujuan perjalanan dinas dan pemesanan tiket (PDPT). Isi data karyawan dan rute, unggah logo, lalu cetak lembar A4 landscape.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.2/dist/cerulean/bootstrap.min.css">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bs-tertiary-bg)}main{max-width:1100px}
+.hero{background:linear-gradient(120deg,#0b3d6e,#14699a);color:#fff}
+.card{border:0;box-shadow:0 2px 10px #0000001a}.card h2{font-size:1rem;font-weight:600}
+.bar{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:5;background:var(--bs-body-bg)}
+label{font-size:.85rem}
+#view{overflow:hidden}
+#sheet{width:1047px;height:718px;background:#fff;color:#000;padding:8px;border:2px solid #000;font:13px/1.35 "Times New Roman",serif;transform-origin:top left}
+#sheet table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:6px}
+#sheet td,#sheet th{border:1px solid #444;padding:0 4px;height:19px;text-align:center;overflow:hidden;font-weight:normal;overflow-wrap:break-word}
+#head{position:relative;text-align:center;height:92px}#head b{display:block;padding-top:34px;font-size:17px}
+#brand{position:absolute;left:4px;top:0;text-align:left;font-weight:bold}#brand img{display:block;max-height:46px;max-width:190px}
+.info{display:grid;grid-template-columns:1fr 1fr 1.1fr;border:1px solid #444;padding:6px 12px;margin-bottom:6px;min-height:66px;gap:8px}
+.info p{margin:0;display:grid;grid-template-columns:96px 8px 1fr}.info b{overflow-wrap:anywhere}
+#sheet .sign td{height:108px}#sheet .sg{display:flex;flex-direction:column;height:106px}.sg span{align-self:flex-start}.sg b{margin-top:auto;font-weight:normal}#sheet .sign tr+tr td{height:20px}
+.note{display:grid;grid-template-columns:2fr 1fr;border:1px solid #444;height:190px;font-size:12px}
+.note>div{padding:4px 8px}.note>div+div{border-left:1px solid #444;padding:0;display:flex;flex-direction:column;overflow:hidden}.cp{flex:1;min-height:0;overflow:hidden;white-space:pre-wrap;padding:4px 8px}.ct{height:80px;flex:none;border-top:1px solid #444;padding:4px 8px}
+@media print{@page{size:A4 landscape;margin:8mm}:root{padding:0}body{background:#fff}main{padding:0;max-width:none}.noprint{display:none!important}main{margin:0}#view{height:auto!important;overflow:visible}#sheet{transform:none!important;zoom:.99;break-inside:avoid}}
+body.out #view,body.out .bar,body.out .noprint>:not(header,#login){display:none!important}
+</style></head><body class="out"><main class="container py-3">
+<div class="noprint">
+<header class="hero rounded-4 p-4 mb-3"><h1 class="h4 mb-1">Formulir perjalanan dinas</h1><div>Persetujuan dinas dan pemesanan tiket (PDPT)</div></header>
+<section class="card card-body mb-3" id="login"><h2>Masuk</h2>
+<label class="d-block mb-2">Nama karyawan<input class="form-control" id="user" autocomplete="username"></label>
+<label class="d-block mb-3">PIN<input class="form-control" id="pin" type="password" autocomplete="current-password"></label>
+<button class="btn btn-primary" id="masuk">Masuk</button><div id="pesan" class="small mt-2" role="status"></div></section>
+<section class="card card-body d-none"><h2>Data karyawan</h2><div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+<label class="col">Nama<input class="form-control" id="nama"></label>
+<label class="col">Golongan<input class="form-control" id="gol"></label>
+<label class="col">No. karyawan<input class="form-control" id="nik" inputmode="numeric"></label>
+<label class="col">Div / Dept<select class="form-select" id="div"><option>Poultry Breeding / HR &amp; GA</option><option>Poultry breeding / Produksi</option></select></label>
+<label class="col">Kode beban<select class="form-select" id="kode"></select></label>
+</div></section>
+<section class="card card-body mb-3"><h2>Perjalanan</h2><label class="d-block mb-3">Alasan perjalanan dinas<input class="form-control" id="alasan" maxlength="90"></label><div id="trips"></div><button class="btn btn-outline-primary" id="back">Tambah rute pulang</button></section>
+<section class="card card-body d-none"><h2>Logo dan pengaturan (tersimpan di browser ini)</h2><div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+<label class="col">Logo (PNG/JPG)<input class="form-control" type="file" id="logo" accept="image/*"></label>
+<label class="col">Nama perusahaan<input class="form-control" id="pt" value="PT. Japfa Comfeed Indonesia Tbk."></label>
+<label class="col">Daftar kode beban (satu per baris)<textarea class="form-control" id="codes" rows="3">7JFT PB 1401
+7JFT PB 1101</textarea></label>
+<label class="col">Disetujui (Kep. Div/Dept)<input class="form-control" id="s2" ></label>
+<label class="col">Ticketing Officer<input class="form-control" id="s3"></label>
+<label class="col">Mengetahui (Kep GA)<input class="form-control" id="s4" ></label>
+<label class="col">Catatan pemohon<textarea class="form-control" id="cat" rows="3"></textarea></label>
+</div><p><button class="btn btn-sm btn-outline-secondary mt-3" id="nologo">Hapus logo</button></p></section>
+<section class="card card-body mb-3"><div class="mb-2">Masuk sebagai <b id="siapa"></b></div>
+<div class="d-flex flex-wrap gap-2 mb-3"><button class="btn btn-success" id="simpan">Simpan ke Sheet</button><button class="btn btn-outline-primary" id="muat">Muat riwayat saya</button><button class="btn btn-outline-secondary" id="keluar">Keluar</button></div>
+<select class="form-select" id="riwayat" aria-label="Riwayat"><option value="">Riwayat belum dimuat</option></select><div id="info" class="small mt-2" role="status"></div></section>
+<h2 class="h6">Pratinjau cetak</h2>
+</div>
+<div id="view"><div id="sheet"></div></div>
+<div class="bar noprint rounded-3 shadow p-2 mt-3"><button class="btn btn-primary btn-lg w-100" id="pdf">Unduh PDF</button><button class="btn btn-outline-primary w-100 mt-2" onclick="print()">Cetak</button><div id="msg" class="small text-center" role="status"></div></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const d=new Date(),today=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const keep=['pt','codes','s2','s3','s4','div','kode'];
+let logo='',saved={};
+try{saved=JSON.parse(localStorage.getItem('pdpt'))||{}}catch(e){}
+const row=(o={})=>({tgl:today,dari:'',ke:'',jam:'',jenis:'KP',kelas:'',ako:'',...o});
+let trips=[row()];
+function codes(sel){const l=$('codes').value.split('\n').map(s=>s.trim()).filter(Boolean);
+$('kode').innerHTML=l.map(c=>`<option>${esc(c)}</option>`).join('');if(l.includes(sel))$('kode').value=sel}
+function inputs(){$('trips').innerHTML=trips.map((t,i)=>{
+const f=(k,l,type='text')=>`<label class="col">${l}<input class="form-control" type="${type}" data-i="${i}" data-k="${k}" value="${esc(t[k])}"></label>`;
+return `<div class="row row-cols-2 row-cols-md-3 g-2 border-bottom pb-3 mb-3">${f('tgl','Tanggal','date')}${f('dari','Dari')}${f('ke','Ke')}${f('jam','Jam','time')}
+<label class="col">Transport<select class="form-select" data-i="${i}" data-k="jenis">${['KP','PU','BIS','KL','KA','KS'].map(v=>`<option ${v==t.jenis?'selected':''}>${v}</option>`).join('')}</select></label>
+${f('kelas','Kelas')}${i?`<div class="col align-self-end"><button class="btn btn-outline-danger w-100" data-del="${i}">Hapus</button></div>`:''}</div>`}).join('')}
+const tgl=s=>s?new Date(s+'T00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):'';
+function draw(){const v=id=>esc($(id).value);
+const p=(l,id)=>`<p><span>${l}</span><span>:</span><b>${v(id)}</b></p>`;
+const cells=a=>'<tr>'+a.map(x=>`<td>${x}</td>`).join('')+'</tr>';
+let rows=trips.map((t,i)=>cells([i+1,tgl(t.tgl),...[t.dari,t.ke].map(x=>esc(x.toUpperCase())),esc(t.jam),t.jenis,esc(t.kelas),''])).join('');
+for(let i=trips.length;i<7;i++)rows+=cells(Array(8).fill(''));
+$('sheet').innerHTML=`<div id="head"><div id="brand">${logo?`<img src="${esc(logo)}" alt="Logo" onerror="this.remove()">`:''}${v('pt')}</div><b>PERSETUJUAN PERJALANAN DINAS &amp; PEMESANAN TIKET ( PDPT )</b></div>
+<div class="info"><div>${p('Nama','nama')}${p('Golongan','gol')}${p('No. Karyawan','nik')}</div><div></div><div>${p('Alasan P. Dinas','alasan')}${p('Div / Dept','div')}${p('Kode beban','kode')}</div></div>
+<table><colgroup>${[4,14,20,20,8,9,10,15].map(w=>`<col style="width:${w}%">`).join('')}</colgroup><tr>${['No','Tgl','Dari','Ke','Jam','Jenis<br>Transport','Kategori<br>Kelas','*Harga Tiket'].map(h=>`<th>${h}</th>`).join('')}</tr>${rows}</table>
+<table class="sign">${cells([['Pemohon',v('nama')],['Disetujui',v('s2')],['Diterima',v('s3')],['Mengetahui',v('s4')],['Tiket diterima','']].map(([s,n])=>`<div class="sg"><span>Tanggal :</span>${s}<b>${n||'&nbsp;'}</b></div>`))}${cells(['Nama Jelas','Kep.Div / Dept','Ticketing Officer','Kep GA','Nama Jelas'])}</table>
+<div class="note"><div><b>PERHATIAN !</b><br>1. Tanda 1) diisi oleh Ticketing Officer.<br>2. a. Jenis Transportasi Cukup Di Tulis Singkat Yaitu :<br>( BIS ) Bis ( KL ) Kapal Laut<br>( PU ) Pesawat Udara ( KP ) Kendaraan Perusahaan<br>( KA ) Kereta Api ( KS ) Kendaraan Sendiri<br>b. Katagori kelas :<br>( UT ) Utama ( BIS ) Bisnis ( EKO ) Ekonomi<br>3. Apabila jadwal kembali dari dinas belum dapat di pastikan ( open ),<br>Harap di cantumkan perkiraan tanggal kembali atau perkiraan jumlah hari perjalanan dinas.</div><div><div class="cp">Catatan Pemohon :
+${v('cat')}</div><div class="ct">Catatan Ticketing Officer :</div></div></div>`;fit()}
+function fit(){const s=Math.min(1,$('view').clientWidth/1047);$('sheet').style.transform=`scale(${s})`;$('view').style.height=718*s+'px'}
+function save(){const o={logo};keep.forEach(k=>o[k]=$(k).value);try{localStorage.setItem('pdpt',JSON.stringify(o))}catch(e){}}
+if(saved.codes!=null)saved.codes=[...new Set((saved.codes+'\n7JFT PB 1401\n7JFT PB 1101').split('\n').map(s=>s.trim()).filter(Boolean))].join('\n');
+keep.forEach(k=>{if(k!='kode'&&saved[k]!=null&&(k!='div'||[...$(k).options].some(o=>o.value==saved[k])))$(k).value=saved[k]});logo=saved.logo||'';codes(saved.kode);
+document.addEventListener('input',e=>{const t=e.target,{i,k}=t.dataset;if(t.id=='logo')return;if(k)trips[i][k]=t.value;if(t.id=='codes')codes($('kode').value);draw();save()});
+$('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{logo=r.result;draw();save()};r.readAsDataURL(f)};
+$('nologo').onclick=()=>{logo='';$('logo').value='';draw();save()};
+const add=o=>{if(trips.length<7){trips.push(row(o));inputs();draw()}};
+$('back').onclick=()=>{const t=trips[trips.length-1];if(t)add({tgl:t.tgl,dari:t.ke,ke:t.dari,jenis:t.jenis})};
+$('trips').onclick=e=>{const i=e.target.dataset.del;if(i!=null){trips.splice(i,1);inputs();draw()}};
+const mq=matchMedia('(prefers-color-scheme: dark)'),R=document.documentElement;
+const theme=()=>R.setAttribute('data-bs-theme',R.dataset.theme||(mq.matches?'dark':'light'));
+theme();mq.addEventListener('change',theme);new MutationObserver(theme).observe(R,{attributeFilter:['data-theme']});
+$('pdf').onclick=async()=>{const b=$('pdf'),m=$('msg');b.disabled=true;m.textContent='Membuat PDF…';
+try{const c=await html2canvas($('sheet'),{scale:3,backgroundColor:'#fff',windowWidth:1200,onclone:doc=>{doc.getElementById('sheet').style.transform='none';const v=doc.getElementById('view');v.style.overflow='visible';v.style.width='1047px'}});
+const pdf=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+pdf.addImage(c.toDataURL('image/jpeg',.95),'JPEG',10,10,277,277*c.height/c.width);
+pdf.save('PDPT-'+($('nama').value.trim().replace(/[^\w]+/g,'-')||'formulir')+'.pdf');m.textContent='PDF tersimpan.'}
+catch(e){m.textContent='PDF belum tersimpan. Coba lagi, atau pakai tombol Cetak.'}
+b.disabled=false};
+// GANTI dengan URL Web App Apps Script Anda (berakhiran /exec)
+const API_URL='TEMPEL_URL_WEB_APP_DI_SINI';
+let data=[],auth=null;
+async function api(body){const r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({...auth,...body})})).json();
+if(!r.ok)throw Error(r.error);return r}
+async function run(btn,out,fn){btn.disabled=true;$(out).textContent='Memproses…';
+try{$(out).textContent=await fn()}catch(e){$(out).textContent='Gagal: '+e.message}btn.disabled=false}
+$('masuk').onclick=e=>run(e.target,'pesan',async()=>{auth={user:$('user').value.trim(),pin:$('pin').value};
+const k=(await api({action:'login'})).karyawan;
+for(const id of['div','kode'])$(id).innerHTML=`<option>${esc(k[id])}</option>`;
+for(const id of['nama','gol','nik','div','kode','s2','s3','s4'])$(id).value=k[id];
+$('siapa').textContent=k.nama+' ('+k.nik+')';$('pin').value='';logo='logo.png';document.body.className='';draw();return''});
+$('pin').onkeydown=e=>{if(e.key=='Enter')$('masuk').click()};
+$('keluar').onclick=()=>location.reload();
+$('simpan').onclick=e=>run(e.target,'info',async()=>{if(!$('alasan').value.trim())throw Error('Alasan dinas belum diisi.');
+await api({action:'save',alasan:$('alasan').value,trips});return'Tersimpan di Sheet.'});
+$('muat').onclick=e=>run(e.target,'info',async()=>{data=(await api({action:'list'})).rows;
+$('riwayat').innerHTML='<option value="">Pilih data untuk dipakai lagi</option>'+data.map((d,i)=>`<option value="${i}">${esc(d.waktu+' | '+d.alasan)}</option>`).join('');
+return data.length+' data dimuat.'});
+$('riwayat').onchange=e=>{const d=data[e.target.value];if(!d)return;$('alasan').value=d.alasan;trips=d.trips.map(t=>row(t));inputs();draw()};
+addEventListener('resize',fit);inputs();draw();
+</script></body></html>
