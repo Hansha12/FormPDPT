@@ -108,7 +108,7 @@ pdf.save('PDPT-'+($('nama').value.trim().replace(/[^\w]+/g,'-')||'formulir')+'.p
 catch(e){m.textContent='PDF belum tersimpan. Coba lagi, atau pakai tombol Cetak.'}
 b.disabled=false};
 // GANTI dengan URL Web App Apps Script Anda (berakhiran /exec)
-const API_URL='TEMPEL_URL_WEB_APP_DI_SINI';
+const API_URL='https://script.google.com/macros/s/AKfycbzOLkrFPhgdhk_SIq6ZjNyhD1N7LQFjp9UwrO5Rgbe16uebZ7mf-DPlPHfdmcCqhR6hGw/exec';
 let data=[],auth=null;
 async function api(body){const r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({...auth,...body})})).json();
 if(!r.ok)throw Error(r.error);return r}
